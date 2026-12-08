@@ -1,1 +1,113 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#edf7f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Gastos Brasil">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Tus gastos y tu efectivo, en orden durante el viaje. Datos guardados solo en tu dispositivo.">
+  <title>Gastos Brasil</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M25 7v25H9L25 7Z" fill="#fff"/><path d="m29 13 11 19H29V13Z" fill="#ffdc9c"/><path d="M7 36c5-5 9 5 14 0s9 5 14 0 6 0 8 1" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+    <div><span class="brand-kicker">MENOS CUENTAS, MÁS RECUERDOS</span><span class="brand-title">Gastos Brasil</span></div>
+  </header>
+  <main>
+    <p id="storage-warning" class="warning" role="alert" hidden></p>
 
+    <section id="view-home" class="view" aria-labelledby="home-title">
+      <div class="heading-row"><div><p class="eyebrow">TU ESCAPADA, EN ORDEN</p><h1 id="home-title" tabindex="-1">Un nuevo destino</h1></div><span class="round-symbol" aria-hidden="true">☀</span></div>
+      <p id="trip-subtitle" class="muted">Prepará el viaje. Nosotros hacemos las cuentas.</p>
+      <p class="quote"><span aria-hidden="true">🌊</span><span id="welcome-phrase"></span></p>
+
+      <div id="trip-setup" class="panel setup-panel">
+        <h2>Empecemos el viaje</h2><p class="muted">Solo unos datos antes de salir.</p>
+        <form id="trip-form" class="form-stack">
+          <label>Nombre del viaje<input name="name" required maxlength="100" autocomplete="off" placeholder="Por ejemplo, Mar del Plata"></label>
+          <div class="form-row"><label>Fecha de inicio<input name="startDate" type="date" min="1900-01-01" max="9999-12-31" required></label><label>Cantidad de noches<input name="nights" type="number" min="1" max="3650" step="1" inputmode="numeric" required placeholder="7"></label></div>
+          <label>Efectivo inicial (R$)<input name="initialCash" type="text" inputmode="decimal" required placeholder="Por ejemplo, 150000"></label>
+          <p class="field-help">El dinero en efectivo con el que empezás. Puede ser R$ 0.</p>
+          <p id="trip-error" class="form-error" role="alert"></p>
+          <button class="primary full" type="submit">Comenzar viaje <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+
+      <div id="trip-dashboard" hidden>
+        <div class="overview-grid">
+          <div class="cash-card"><p class="eyebrow">EFECTIVO DISPONIBLE</p><strong id="cash-available">R$ 0</strong><p>Lo que tenés a mano para seguir disfrutando.</p><button id="add-cash" class="cash-button">＋ Agregar efectivo</button></div>
+          <div class="panel cash-breakdown"><h2>Tu efectivo</h2><dl><div><dt>Efectivo inicial</dt><dd id="cash-initial">R$ 0</dd></div><div><dt>Efectivo agregado</dt><dd id="cash-added">R$ 0</dd></div><div><dt>Gastado en efectivo</dt><dd id="cash-spent">R$ 0</dd></div></dl><p class="field-help">Inicial + agregado − gastado en efectivo</p></div>
+        </div>
+        <p id="negative-cash" class="warning" hidden>Los gastos en efectivo superan el dinero registrado. Revisá si falta agregar un retiro o corregir un movimiento.</p>
+        <button class="primary full add-expense-main" data-view="expense">＋ Agregar gasto</button>
+        <div class="panel total-trip"><div><p class="eyebrow">GASTO TOTAL DEL VIAJE</p><strong id="trip-total">R$ 0</strong></div><span aria-hidden="true">🧳</span></div>
+        <div class="panel"><h2>Cómo pagaste</h2><div id="home-payments" class="summary-list"></div></div>
+      </div>
+      <p id="offline-status" class="offline-status" role="status">Todo queda guardado en este dispositivo.</p>
+    </section>
+
+    <section id="view-expense" class="view" hidden aria-labelledby="expense-title">
+      <p class="eyebrow">ANOTÁ Y SEGUÍ DISFRUTANDO</p><h1 id="expense-title" tabindex="-1">Agregar gasto</h1><p class="muted">Una cuenta menos en la cabeza.</p>
+      <form id="expense-form" class="panel form-stack">
+        <label class="amount-label">Importe (R$)<input name="amount" class="amount-input" type="text" inputmode="decimal" required placeholder="0" autocomplete="off"></label>
+        <label>Categoría<select name="category" required></select></label>
+        <label>Forma de pago<select name="payment" required></select></label>
+        <label>Descripción (opcional)<input name="description" maxlength="300" placeholder="Por ejemplo, almuerzo frente al mar"></label>
+        <label>Fecha y hora<input name="dateTime" type="datetime-local" min="1900-01-01T00:00" max="9999-12-31T23:59" required></label>
+        <div class="expense-preview"><span>VAS A GUARDAR</span><p id="expense-preview" aria-live="polite">Completá el importe para ver el resumen.</p></div>
+        <p id="expense-error" class="form-error" role="alert"></p>
+        <button id="save-expense" class="primary full" type="submit">Guardar gasto</button>
+        <button id="cancel-expense" class="secondary full" type="button">Cancelar</button>
+      </form>
+    </section>
+
+    <section id="view-movements" class="view" hidden aria-labelledby="movements-title">
+      <p class="eyebrow">CADA MOMENTO, ANOTADO</p><h1 id="movements-title" tabindex="-1">Movimientos</h1><p class="muted">Gastos y efectivo agregado, del más reciente al más antiguo.</p><div id="movement-list" class="movement-list"></div>
+    </section>
+
+    <section id="view-summaries" class="view" hidden aria-labelledby="summaries-title">
+      <p class="eyebrow">LAS CUENTAS CLARAS</p><h1 id="summaries-title" tabindex="-1">Resúmenes</h1><p class="muted">Todo tu viaje, de un vistazo.</p>
+      <div class="summary-totals"><div class="panel"><span>Total general del viaje</span><strong id="summary-total">R$ 0</strong></div><div class="panel"><span>Efectivo restante</span><strong id="summary-cash">R$ 0</strong></div></div>
+      <div class="summary-grid"><div class="panel"><h2>Por día</h2><div id="summary-days" class="summary-list"></div></div><div class="panel"><h2>Por categoría</h2><div id="summary-categories" class="summary-list"></div></div><div class="panel"><h2>Por forma de pago</h2><div id="summary-payments" class="summary-list"></div></div></div>
+    </section>
+
+    <section id="view-settings" class="view" hidden aria-labelledby="settings-title">
+      <p class="eyebrow">TUS DATOS, CON VOS</p><h1 id="settings-title" tabindex="-1">Configuración</h1>
+      <div class="panel"><h2>Guardá tus recuerdos y tus cuentas</h2><p class="muted">Exportá los movimientos o guardá una copia completa para recuperarla en otro dispositivo.</p>
+        <button id="export-csv" class="primary full">Exportar a Numbers/CSV</button>
+        <button id="export-backup" class="secondary full spaced">Guardar copia de seguridad</button>
+        <button id="import-backup" class="secondary full spaced">Restaurar copia</button>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="privacy-note">Los datos se guardan en este dispositivo y podrían perderse si se eliminan los datos de Safari. Se recomienda guardar una copia de seguridad.</p>
+      <p class="field-help">Usá una ventana normal de Safari, no el modo privado. La aplicación no envía tus gastos ni tus datos a Internet.</p>
+      <div class="panel"><h2>Cuando termina el viaje</h2><p class="muted">Guardá primero el CSV o una copia de seguridad. Borrar el viaje no se puede deshacer.</p><button id="finish-trip" class="danger full">Finalizar viaje y borrar datos</button></div>
+      <div class="panel"><h2>Empezar desde cero</h2><p class="muted">Borra los datos de esta aplicación en este navegador, incluido el historial de frases.</p><button id="clear-all" class="danger-outline full">Borrar todos los datos</button></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Secciones">
+    <button data-view="home" aria-current="page"><span aria-hidden="true">⌂</span>Inicio</button>
+    <button data-view="expense"><span aria-hidden="true">＋</span>Agregar gasto</button>
+    <button data-view="movements"><span aria-hidden="true">☷</span>Movimientos</button>
+    <button data-view="summaries"><span aria-hidden="true">▥</span>Resúmenes</button>
+    <button data-view="settings"><span aria-hidden="true">⚙</span>Configuración</button>
+  </nav>
+
+  <dialog id="cash-dialog" aria-labelledby="cash-title">
+    <div class="dialog-header"><h2 id="cash-title">Agregar efectivo</h2><button id="close-cash" type="button" class="close" aria-label="Cerrar formulario">×</button></div>
+    <p class="muted">Un retiro de cajero o dinero que incorporás al viaje. No se cuenta como gasto.</p>
+    <form id="cash-form" class="form-stack"><label>Importe (R$)<input name="amount" type="text" inputmode="decimal" required placeholder="Por ejemplo, 30000"></label><label>Descripción (opcional)<input name="description" maxlength="300" placeholder="Por ejemplo, retiro de cajero"></label><label>Fecha y hora<input name="dateTime" type="datetime-local" min="1900-01-01T00:00" max="9999-12-31T23:59" required></label><p id="cash-error" class="form-error" role="alert"></p><button class="primary full" type="submit">Guardar efectivo</button></form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden><span id="toast-message" role="status"></span><button id="undo" hidden>Deshacer</button><button id="close-toast" class="close-toast" aria-label="Cerrar aviso">×</button></div>
+  <noscript>Activá JavaScript en tu navegador para usar Gastos Brasil.</noscript>
+</body>
+</html>
